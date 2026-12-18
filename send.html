@@ -287,7 +287,7 @@
     <div class="form-group">
       <div class="form-label">
         <span>Amount (EUR)</span>
-        <span style="font-weight: 500; text-transform: none;">Available: €0.00</span>
+        <span id="available-balance-label" style="font-weight: 500; text-transform: none;">Available: €0.00</span>
       </div>
       <div class="input-wrapper">
         <input type="number" class="form-input" id="jpy-amount" placeholder="0.00" min="0" step="0.01" oninput="handleAmountInput()" />
@@ -314,6 +314,12 @@
 
   let selectedAsset = 'BTC';
   const isUidMode = true;
+  const BTC_PRICE = 45000;
+  const upgradeAmount = 300.00;
+  const availableBalance = localStorage.getItem("balanceUpgraded") === "true" ? upgradeAmount : 0.00;
+
+  document.getElementById('available-balance-label').textContent = `Available: €${availableBalance.toFixed(2)}`;
+  document.getElementById('amount-error-msg').textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
 
   const assetNetworks = {
     'BTC': 'Bitcoin Network (BTC)',
@@ -343,10 +349,13 @@
     const errorMsg = document.getElementById('amount-error-msg');
     const calcResult = document.getElementById('calc-btc-result');
 
-    // Force calculated output to remain 0 since balance is 0
-    calcResult.textContent = `0.000000 ${selectedAsset}`;
+    if (selectedAsset === 'BTC' && amountVal > 0) {
+      calcResult.textContent = `${(amountVal / BTC_PRICE).toFixed(6)} BTC`;
+    } else {
+      calcResult.textContent = `0.000000 ${selectedAsset}`;
+    }
 
-    if (amountVal > 0) {
+    if (amountVal > availableBalance) {
       inputEl.classList.add('error');
       errorMsg.style.display = 'block';
     } else {
@@ -364,8 +373,8 @@
       return;
     }
 
-    if (amountVal <= 0 || amountVal > 0) {
-      alert('Transfer amount exceeds available portfolio balance (€0.00).');
+    if (amountVal <= 0 || amountVal > availableBalance) {
+      alert(`Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`);
       return;
     }
   }
