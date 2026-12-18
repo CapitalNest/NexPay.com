@@ -98,7 +98,7 @@
 
 <div class="balance">
   <p>Available Balance</p>
-  <strong id="balanceText">0.00 BTC ≈ $0</strong>
+  <strong id="balanceText">0.00 BTC ≈ €0</strong>
 </div>
 
 <div class="input-group">
@@ -167,7 +167,7 @@
   const balanceText = document.getElementById('balanceText');
 
   let hasBalance = localStorage.getItem("balanceUpgraded") === "true";
-  balanceText.textContent = hasBalance ? "0.0066 BTC ≈ $300.84" : "0.00 BTC ≈ $0";
+  balanceText.textContent = hasBalance ? "0.0066 BTC ≈ €300.84" : "0.00 BTC ≈ $0";
 
   function setAll() {
     if(!hasBalance) {
