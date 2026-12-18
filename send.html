@@ -374,6 +374,7 @@
 
     if (amountVal > availableBalance) {
       inputEl.classList.add('error');
+      errorMsg.textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
       errorMsg.style.display = 'block';
     } else {
       inputEl.classList.remove('error');
@@ -385,6 +386,8 @@
     const availableBalance = getAvailableBalance();
     const recipient = document.getElementById('recipient-input').value.trim();
     const amountVal = parseFloat(document.getElementById('jpy-amount').value) || 0;
+    const inputEl = document.getElementById('jpy-amount');
+    const errorMsg = document.getElementById('amount-error-msg');
 
     if (!recipient) {
       alert('Please enter a recipient UID.');
@@ -397,17 +400,15 @@
     }
 
     if (amountVal > availableBalance) {
-      alert(`Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`);
+      inputEl.classList.add('error');
+      errorMsg.textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
+      errorMsg.style.display = 'block';
       return;
     }
 
-    alert(
-      `Insufficient Gas Fee\n\n` +
-      `Your ${selectedAsset} balance (€${availableBalance.toFixed(2)}) covers this transfer, but you do not have enough network gas to broadcast it.\n` +
-      `Required Network Fee: ${GAS_FEE_USDT.toFixed(2)} USDT\n` +
-      `Available USDT Balance: ${assetBalances.USDT.toFixed(2)} USDT\n\n` +
-      `Deposit at least ${GAS_FEE_USDT.toFixed(2)} USDT to continue.`
-    );
+    inputEl.classList.add('error');
+    errorMsg.textContent = `Insufficient USDT to cover the network fee ($${GAS_FEE_USDT.toFixed(2)} USDT).`;
+    errorMsg.style.display = 'block';
   }
 </script>
 </body>
