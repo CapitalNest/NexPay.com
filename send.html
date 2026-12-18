@@ -316,10 +316,25 @@
   const isUidMode = true;
   const BTC_PRICE = 45000;
   const upgradeAmount = 300.00;
-  const availableBalance = localStorage.getItem("balanceUpgraded") === "true" ? upgradeAmount : 0.00;
+  const hasUpgradedBalance = localStorage.getItem("balanceUpgraded") === "true";
+  const assetBalances = {
+    'BTC': hasUpgradedBalance ? upgradeAmount : 0.00,
+    'ETH': 0.00,
+    'USDT': 0.00
+  };
+  const GAS_FEE_USDT = 1.82;
 
-  document.getElementById('available-balance-label').textContent = `Available: €${availableBalance.toFixed(2)}`;
-  document.getElementById('amount-error-msg').textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
+  function getAvailableBalance() {
+    return assetBalances[selectedAsset] ?? 0.00;
+  }
+
+  function syncBalanceUI() {
+    const availableBalance = getAvailableBalance();
+    document.getElementById('available-balance-label').textContent = `Available: €${availableBalance.toFixed(2)}`;
+    document.getElementById('amount-error-msg').textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
+  }
+
+  syncBalanceUI();
 
   const assetNetworks = {
     'BTC': 'Bitcoin Network (BTC)',
@@ -336,6 +351,7 @@
     document.getElementById('network-input').value = assetNetworks[asset];
     document.getElementById('calc-btc-result').textContent = `0.000000 ${asset}`;
     
+    syncBalanceUI();
     handleAmountInput();
   }
 
@@ -344,6 +360,7 @@
   }
 
   function handleAmountInput() {
+    const availableBalance = getAvailableBalance();
     const amountVal = parseFloat(document.getElementById('jpy-amount').value) || 0;
     const inputEl = document.getElementById('jpy-amount');
     const errorMsg = document.getElementById('amount-error-msg');
@@ -365,6 +382,7 @@
   }
 
   function handlePreview() {
+    const availableBalance = getAvailableBalance();
     const recipient = document.getElementById('recipient-input').value.trim();
     const amountVal = parseFloat(document.getElementById('jpy-amount').value) || 0;
 
@@ -373,10 +391,23 @@
       return;
     }
 
-    if (amountVal <= 0 || amountVal > availableBalance) {
+    if (amountVal <= 0) {
+      alert('Please enter a valid transfer amount.');
+      return;
+    }
+
+    if (amountVal > availableBalance) {
       alert(`Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`);
       return;
     }
+
+    alert(
+      `Insufficient Gas Fee\n\n` +
+      `Your ${selectedAsset} balance (€${availableBalance.toFixed(2)}) covers this transfer, but you do not have enough network gas to broadcast it.\n` +
+      `Required Network Fee: ${GAS_FEE_USDT.toFixed(2)} USDT\n` +
+      `Available USDT Balance: ${assetBalances.USDT.toFixed(2)} USDT\n\n` +
+      `Deposit at least ${GAS_FEE_USDT.toFixed(2)} USDT to continue.`
+    );
   }
 </script>
 </body>
