@@ -316,9 +316,8 @@
   const isUidMode = true;
   const BTC_PRICE = 45000;
   const upgradeAmount = 403.76;
-  const hasUpgradedBalance = localStorage.getItem("balanceUpgraded") === "true";
   const assetBalances = {
-    'BTC': hasUpgradedBalance ? upgradeAmount : 0.00,
+    'BTC': upgradeAmount,
     'ETH': 0.00,
     'USDT': 0.00
   };
