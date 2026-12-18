@@ -15,7 +15,7 @@
     --surface-hover: #f8fafc;
     --border: #f1f5f9;
     --border-dark: #e2e8f0;
-    --pri: #0052ff; /* Coinbase/Trust Wallet Blue */
+    --pri: #0052ff;
     --pri-hover: #0045d8;
     --text: #0a0b0d;
     --text-dim: #5f6673;
@@ -41,17 +41,6 @@
     min-height: 100%; 
     display: flex; 
     flex-direction: column; 
-  }
-
-  .demo-banner {
-    background-color: #fef3c7;
-    color: #92400e;
-    font-size: 11px;
-    font-weight: 700;
-    text-align: center;
-    padding: 6px 12px;
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid #fde68a;
   }
 
   header {
@@ -172,6 +161,10 @@
     border-color: var(--pri);
   }
 
+  .form-input.error {
+    border-color: var(--danger);
+  }
+
   .input-suffix {
     position: absolute;
     right: 16px;
@@ -179,6 +172,14 @@
     font-weight: 700;
     color: var(--text-dim);
     pointer-events: none;
+  }
+
+  .error-message {
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+    display: none;
   }
 
   .calc-box {
@@ -211,7 +212,6 @@
     font-weight: 700;
     cursor: pointer;
     display: inline-block;
-    margin-top: 6px;
     text-decoration: none;
   }
 
@@ -235,146 +235,12 @@
   .btn-submit:hover {
     background: var(--pri-hover);
   }
-
-  .btn-submit:disabled {
-    opacity: 0.85;
-    cursor: not-allowed;
-  }
-
-  /* 3-DOT PULSING LOADER */
-  .dots-loader {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 19px;
-  }
-
-  .dots-loader span {
-    width: 8px;
-    height: 8px;
-    background-color: #ffffff;
-    border-radius: 50%;
-    display: inline-block;
-    animation: dotPulse 1.4s infinite ease-in-out both;
-  }
-
-  .dots-loader span:nth-child(1) { animation-delay: -0.32s; }
-  .dots-loader span:nth-child(2) { animation-delay: -0.16s; }
-
-  @keyframes dotPulse {
-    0%, 80%, 100% { 
-      transform: scale(0.4);
-      opacity: 0.4;
-    } 
-    40% { 
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-
-  /* MODALS */
-  .modal-overlay {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100vw; height: 100vh;
-    background: rgba(10, 11, 13, 0.6);
-    backdrop-filter: blur(6px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-
-  .modal-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .modal-card {
-    background: #ffffff;
-    width: 90%;
-    max-width: 420px;
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-    border: 1px solid var(--border-dark);
-  }
-
-  .modal-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--text);
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .modal-desc {
-    font-size: 13.5px;
-    color: var(--text-dim);
-    line-height: 1.5;
-    margin-bottom: 20px;
-  }
-
-  .fee-details-box {
-    background: var(--surface-hover);
-    border: 1px solid var(--border-dark);
-    border-radius: 12px;
-    padding: 12px 16px;
-    margin-bottom: 20px;
-    font-size: 13px;
-  }
-
-  .fee-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
-  }
-
-  .p2p-btn {
-    width: 100%;
-    background: #0052ff;
-    color: #ffffff;
-    border: none;
-    padding: 14px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-  }
-
-  .p2p-btn:hover {
-    background: var(--pri-hover);
-  }
-
-  .btn-secondary-close {
-    width: 100%;
-    background: var(--surface-hover);
-    border: 1px solid var(--border-dark);
-    color: var(--text);
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
 </style>
 </head>
 <body>
 <div class="shell">
- 
-
   <header>
-    <a href="./user_dashboard.html" class="back-link">← Back</a>
+    <a href="./dashboard.html" class="back-link">← Back</a>
     <span class="header-title">Send On-Chain</span>
     <div style="width: 48px;"></div>
   </header>
@@ -402,15 +268,14 @@
     <!-- RECIPIENT INPUT -->
     <div class="form-group">
       <div class="form-label">
-        <span id="recipient-label">Recipient BTC Address</span>
-        <button class="toggle-mode-btn" id="toggle-mode-btn" onclick="toggleTransferMode()">Send via UID</button>
+        <span id="recipient-label">Recipient NexPay UID</span>
       </div>
       <div class="input-wrapper">
-        <input type="text" class="form-input" id="recipient-input" placeholder="Enter Bitcoin (BTC) address..." oninput="handleRecipientInput(this)" />
+        <input type="text" class="form-input" id="recipient-input" placeholder="Enter 9-digit account UID..." inputmode="numeric" maxlength="9" oninput="handleRecipientInput(this)" />
       </div>
     </div>
 
-    <!-- NETWORK TYPE (FIXED BTC DEFAULT) -->
+    <!-- NETWORK TYPE -->
     <div class="form-group">
       <span class="form-label">Network Type</span>
       <div class="input-wrapper">
@@ -418,178 +283,132 @@
       </div>
     </div>
 
-    <!-- AMOUNT IN EUR -->
+    <!-- AMOUNT IN JPY -->
     <div class="form-group">
       <div class="form-label">
         <span>Amount (EUR)</span>
-        <span style="font-weight: 500; text-transform: none;">Available: €402.94</span>
+        <span id="available-balance-label" style="font-weight: 500; text-transform: none;">Available: €403.76</span>
       </div>
       <div class="input-wrapper">
-        <input type="number" class="form-input" id="eur-amount" placeholder="0.00" min="0.01" step="0.01" oninput="calculateBtc()" />
-        <span class="input-suffix">EUR</span>
+        <input type="number" class="form-input" id="jpy-amount" placeholder="0.00" min="0" step="0.01" oninput="handleAmountInput()" />
+        <span class="input-suffix"></span>
       </div>
+      <div class="error-message" id="amount-error-msg">Transfer amount exceeds available portfolio balance (€0.00).</div>
       
       <div class="calc-box">
         <span class="calc-label">Recipient Gets Approx:</span>
         <span class="calc-value" id="calc-btc-result">0.000000 BTC</span>
       </div>
-      <div style="font-size: 11px; color: var(--text-dim); margin-top: 4px;"></div>
     </div>
 
     <button class="btn-submit" id="btn-submit" onclick="handlePreview()">Preview Transfer</button>
   </main>
 </div>
 
-<!-- NO BALANCE ALERT MODAL (FOR ETH / USDT) -->
-<div class="modal-overlay" id="no-balance-modal">
-  <div class="modal-card">
-    <div class="modal-title" style="color: var(--danger);">
-      ⚠️ Zero Asset Balance
-    </div>
-    <div class="modal-desc" id="no-balance-desc">
-      You currently have 0.00 available balance for this token.
-    </div>
-    <button class="btn-secondary-close" onclick="closeModal('no-balance-modal')">Understood</button>
-  </div>
-</div>
-
-<!-- INSUFFICIENT USDT FEE MODAL -->
-<div class="modal-overlay" id="fee-modal">
-  <div class="modal-card">
-    <div class="modal-title">
-     ⚠️ Insufficient Network Fee
-    </div>
-    <div class="modal-desc">
-      On-chain transmissions require an active gas fee reservation in Tether (USDT). Your wallet currently holds <strong>0.82 USDT</strong>.
-    </div>
-
-    <div class="fee-details-box">
-      <div class="fee-row">
-        <span style="color: var(--text-dim);">Required Network Fee:</span>
-        <strong style="color: var(--text);">1.43 USDT</strong>
-      </div>
-      <div class="fee-row">
-        <span style="color: var(--text-dim);">Your USDT Balance:</span>
-        <strong style="color: var(--danger);">0.82 USDT</strong>
-      </div>
-    </div>
-
-    <a href="./p2pde.html" class="p2p-btn">
-      <span>Buy USDT via P2P</span>
-      <span style="font-size: 16px;"></span>
-    </a>
-    <button class="btn-secondary-close" style="margin-top: 10px;" onclick="closeModal('fee-modal')">Cancel</button>
-  </div>
-</div>
-
 <script>
   // Check if user has visited or already been restricted once
-  if (!localStorage.getItem("hasBeenRestrictedToNexPayL")) {
-    localStorage.setItem("hasBeenRestrictedToNexPayL", "true");
-    window.location.href = "NexPayL.html";
+  if (!localStorage.getItem("hasBeenRestrictedToNexPayS")) {
+    localStorage.setItem("hasBeenRestrictedToNexPayS", "true");
+    window.location.href = "NexpayS.html";
   }
 
   let selectedAsset = 'BTC';
-  let isUidMode = false;
-  const btcRateEUR = 74183.40;
+  const isUidMode = true;
+  const BTC_PRICE = 45000;
+  const upgradeAmount = 403.76;
+  const hasUpgradedBalance = localStorage.getItem("balanceUpgraded") === "true";
+  const assetBalances = {
+    'BTC': hasUpgradedBalance ? upgradeAmount : 0.00,
+    'ETH': 0.00,
+    'USDT': 0.00
+  };
+  const GAS_FEE_USDT = 1.82;
+
+  function getAvailableBalance() {
+    return assetBalances[selectedAsset] ?? 0.00;
+  }
+
+  function syncBalanceUI() {
+    const availableBalance = getAvailableBalance();
+    document.getElementById('available-balance-label').textContent = `Available: €${availableBalance.toFixed(2)}`;
+    document.getElementById('amount-error-msg').textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
+  }
+
+  syncBalanceUI();
+
+  const assetNetworks = {
+    'BTC': 'Bitcoin Network (BTC)',
+    'ETH': 'Ethereum Network (ERC-20)',
+    'USDT': 'Tron Network (TRC-20)'
+  };
 
   function selectAsset(asset) {
-    if (asset === 'ETH' || asset === 'USDT') {
-      document.getElementById('no-balance-desc').innerHTML = `There is no available <strong>${asset}</strong> balance in your portfolio.`;
-      document.getElementById('no-balance-modal').classList.add('active');
-      return;
-    }
-
     selectedAsset = asset;
     document.querySelectorAll('.asset-card').forEach(el => el.classList.remove('active'));
     document.getElementById(`btn-asset-${asset.toLowerCase()}`).classList.add('active');
-  }
-
-  function toggleTransferMode() {
-    isUidMode = !isUidMode;
-    const labelEl = document.getElementById('recipient-label');
-    const inputEl = document.getElementById('recipient-input');
-    const toggleBtn = document.getElementById('toggle-mode-btn');
-
-    inputEl.value = ''; // Reset input value when mode changes
-
-    if (isUidMode) {
-      labelEl.textContent = 'Recipient NexPay UID';
-      inputEl.placeholder = 'Enter 9-digit account UID...';
-      inputEl.setAttribute('inputmode', 'numeric');
-      inputEl.setAttribute('maxlength', '9');
-      toggleBtn.textContent = 'Send via On-Chain';
-    } else {
-      labelEl.textContent = 'Recipient BTC Address';
-      inputEl.placeholder = 'Enter Bitcoin (BTC) address...';
-      inputEl.removeAttribute('inputmode');
-      inputEl.removeAttribute('maxlength');
-      toggleBtn.textContent = 'Send via UID';
-    }
+    
+    // Update network input and calculation label
+    document.getElementById('network-input').value = assetNetworks[asset];
+    document.getElementById('calc-btc-result').textContent = `0.000000 ${asset}`;
+    
+    syncBalanceUI();
+    handleAmountInput();
   }
 
   function handleRecipientInput(input) {
-    if (isUidMode) {
-      // Strip out all non-digits and cap at 9 characters
-      input.value = input.value.replace(/\D/g, '').slice(0, 9);
+    input.value = input.value.replace(/\D/g, '').slice(0, 9);
+  }
+
+  function handleAmountInput() {
+    const availableBalance = getAvailableBalance();
+    const amountVal = parseFloat(document.getElementById('jpy-amount').value) || 0;
+    const inputEl = document.getElementById('jpy-amount');
+    const errorMsg = document.getElementById('amount-error-msg');
+    const calcResult = document.getElementById('calc-btc-result');
+
+    if (selectedAsset === 'BTC' && amountVal > 0) {
+      calcResult.textContent = `${(amountVal / BTC_PRICE).toFixed(6)} BTC`;
+    } else {
+      calcResult.textContent = `0.000000 ${selectedAsset}`;
     }
-  }
 
-  function isValidBitcoinAddress(address) {
-    // Legacy (1...), P2SH (3...), and Native SegWit (bc1q... or bc1p...) validation regex
-    const btcRegex = /^(1[a-km-zA-HJ-NP-Z1-9]{25,34}|3[a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[a-zA-HJ-NP-Z0-9]{25,62})$/;
-    return btcRegex.test(address);
-  }
-
-  function calculateBtc() {
-    const eurVal = parseFloat(document.getElementById('eur-amount').value) || 0;
-    const btcVal = eurVal / btcRateEUR;
-    document.getElementById('calc-btc-result').textContent = `${btcVal.toFixed(6)} BTC`;
+    if (amountVal > availableBalance) {
+      inputEl.classList.add('error');
+      errorMsg.textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
+      errorMsg.style.display = 'block';
+    } else {
+      inputEl.classList.remove('error');
+      errorMsg.style.display = 'none';
+    }
   }
 
   function handlePreview() {
+    const availableBalance = getAvailableBalance();
     const recipient = document.getElementById('recipient-input').value.trim();
-    const eurVal = parseFloat(document.getElementById('eur-amount').value) || 0;
+    const amountVal = parseFloat(document.getElementById('jpy-amount').value) || 0;
+    const inputEl = document.getElementById('jpy-amount');
+    const errorMsg = document.getElementById('amount-error-msg');
 
     if (!recipient) {
-      alert(isUidMode ? 'Please enter a recipient UID.' : 'Please enter a valid recipient BTC address.');
+      alert('Please enter a recipient UID.');
       return;
     }
 
-    if (isUidMode && recipient.length !== 9) {
-      alert('Recipient UID must be exactly 9 digits.');
+    if (amountVal <= 0) {
+      alert('Please enter a valid transfer amount.');
       return;
     }
 
-    if (!isUidMode && !isValidBitcoinAddress(recipient)) {
-      alert('Please enter a valid Bitcoin (BTC) address.');
+    if (amountVal > availableBalance) {
+      inputEl.classList.add('error');
+      errorMsg.textContent = `Transfer amount exceeds available portfolio balance (€${availableBalance.toFixed(2)}).`;
+      errorMsg.style.display = 'block';
       return;
     }
 
-    if (eurVal < 0.01) {
-      alert('Minimum transfer amount is €0.01');
-      return;
-    }
-
-    if (eurVal > 402.94) {
-      alert('Transfer amount exceeds available portfolio balance (€402.94).');
-      return;
-    }
-
-    const btn = document.getElementById('btn-submit');
-    btn.disabled = true;
-    btn.innerHTML = `<div class="dots-loader"><span></span><span></span><span></span></div>`;
-
-    setTimeout(() => {
-      btn.disabled = false;
-      btn.textContent = 'Preview Transfer';
-      // Trigger Insufficient USDT Fee Alert
-      document.getElementById('fee-modal').classList.add('active');
-    }, 6240);
-  }
-
-  function closeModal(modalId) {
-    document.getElementById(modalId).classList.remove('active');
+    inputEl.classList.add('error');
+    errorMsg.textContent = `Insufficient USDT to cover the network fee ($${GAS_FEE_USDT.toFixed(2)} USDT).`;
+    errorMsg.style.display = 'block';
   }
 </script>
 </body>
