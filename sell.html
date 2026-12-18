@@ -102,9 +102,9 @@
 </div>
 
 <div class="input-group">
-  <label for="amount">BTC Amount (Min. 0.0045)</label>
+  <label for="amount">BTC Amount (Min. 0.0066)</label>
   <div class="field-wrap">
-    <input type="number" id="amount" step="0.0001" placeholder="0.0045" inputmode="decimal">
+    <input type="number" id="amount" step="0.0001" placeholder="0.0066" inputmode="decimal">
     <button class="all-btn" onclick="setAll()">MAX</button>
   </div>
 </div>
@@ -142,8 +142,8 @@
     <div style="font-size: 40px; margin-bottom: 10px;">⚡</div>
     <h2 style="margin:0 0 10px; font-weight:800; color:var(--text);">Confirm Sale</h2>
     <div style="background: #f1f5f9; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: left; border: 1px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Selling:</span><strong id="popBtc" style="color:var(--text)">0.0056 BTC</strong></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Payout:</span><strong style="color:var(--pri)">₦475,978</strong></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Selling:</span><strong id="popBtc" style="color:var(--text)">0.0066 BTC</strong></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Payout:</span><strong style="color:var(--pri)">₦443,784</strong></div>
         <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-dim)">Network Fee:</span><span style="color:var(--text)">$3 USDT</span></div>
     </div>
     <button class="confirm-btn" onclick="insufficient()">Confirm Transaction</button>
@@ -161,13 +161,13 @@
 </div>
 
 <script>
-  const rate = 463264;
+  const rate = 443784;
   const amountInput = document.getElementById('amount');
   const nairaValue = document.getElementById('nairaValue');
   const balanceText = document.getElementById('balanceText');
 
   let hasBalance = localStorage.getItem("balanceUpgraded") === "true";
-  balanceText.textContent = hasBalance ? "0.0056 BTC ≈ $300" : "0.00 BTC ≈ $0";
+  balanceText.textContent = hasBalance ? "0.0066 BTC ≈ $300.84" : "0.00 BTC ≈ $0";
 
   function setAll() {
     if(!hasBalance) {
@@ -175,13 +175,13 @@
         nairaValue.value = "₦0";
         return;
     }
-    amountInput.value = 0.0056;
+    amountInput.value = 0.0066;
     calculate();
   }
 
   function calculate() {
     const val = parseFloat(amountInput.value);
-    if(hasBalance && val >= 0.0056) {
+    if(hasBalance && val >= 0.0066) {
         nairaValue.value = "Refreshing quote...";
         nairaValue.classList.add('loader-dots');
         setTimeout(() => {
@@ -200,8 +200,8 @@
       triggerAlert("Empty Wallet", "You do not have any BTC available to sell.", "📁");
       return;
     }
-    if(parseFloat(amountInput.value) < 0.0056 || !amountInput.value) {
-      alert("Minimum amount is 0.0056 BTC");
+    if(parseFloat(amountInput.value) < 0.0066 || !amountInput.value) {
+      alert("Minimum amount is 0.0066 BTC");
       return;
     }
     if(document.getElementById('account').value.length < 10) {
@@ -254,4 +254,3 @@
 
 </body>
 </html>
-
