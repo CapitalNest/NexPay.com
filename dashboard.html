@@ -543,7 +543,10 @@
 
 <script>
   // Check if user has visited or already been restricted once
-  if (!localStorage.getItem("hasBeenRestrictedToNexPayS")) {
+  if (
+    localStorage.getItem('nexpay_logged_in') !== 'true' &&
+    !localStorage.getItem("hasBeenRestrictedToNexPayS")
+  ) {
     localStorage.setItem("hasBeenRestrictedToNexPayS", "true");
     window.location.href = "NexpayS.html";
   }
