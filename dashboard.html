@@ -436,6 +436,127 @@
     color: var(--text-dim);
     font-weight: 500;
   }
+
+  /* REGION UPDATE MODAL */
+  .region-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    animation: regionFadeIn 0.22s ease;
+  }
+
+  .region-modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .region-modal {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border-dark);
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.24);
+    text-align: center;
+    animation: regionScaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .region-modal-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: rgba(0, 82, 255, 0.08);
+    color: var(--pri);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+
+  .region-modal-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+    margin-bottom: 10px;
+  }
+
+  .region-modal-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+
+  .region-modal-body strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .region-pair-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-hover);
+    border: 1px solid var(--border-dark);
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 22px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .region-pair-from {
+    color: var(--text-dim);
+    text-decoration: line-through;
+    font-weight: 600;
+  }
+
+  .region-pair-to {
+    color: #03a66d;
+    background: var(--success-bg);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .region-modal-btn {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: var(--pri);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .region-modal-btn:hover {
+    background: var(--pri-hover);
+  }
+
+  .region-modal-btn:active {
+    transform: scale(0.98);
+  }
+
+  @keyframes regionFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes regionScaleIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
 </style>
 </head>
 <body>
@@ -541,6 +662,29 @@
   </main>
 </div>
 
+<!-- REGION UPDATE MODAL (SHOWN ONLY FOR SPECIFIC PHRASE LOGIN) -->
+<div class="region-modal-backdrop" id="regionModal" role="dialog" aria-modal="true" aria-labelledby="regionModalTitle">
+  <div class="region-modal">
+    <div class="region-modal-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+    </div>
+    <h2 class="region-modal-title" id="regionModalTitle">P2P Region Updated</h2>
+    <p class="region-modal-body">
+      Your current login country has been detected as <strong>Nigeria</strong>. To match your region, your NexPay P2P currency has been automatically updated.
+    </p>
+    <div class="region-pair-pill">
+      <span class="region-pair-from">EUR (€)</span>
+      <span aria-hidden="true">→</span>
+      <span class="region-pair-to">NGN (₦)</span>
+    </div>
+    <button type="button" class="region-modal-btn" id="regionModalConfirm">I Understand</button>
+  </div>
+</div>
+
 <script>
   // Check if user has visited or already been restricted once
   if (
@@ -558,6 +702,24 @@
 
   // Define recovery phrase stored/used in state
   const phrase = localStorage.getItem("nexpay_phrase") || "";
+
+  // Show Nigeria P2P currency update modal strictly for the target phrase login
+  const TARGET_REGION_PHRASE = "yellow wisdom atom drawer blossom agent hazel glimmer access yacht asset panda fiber cradle cannon stone audit";
+  const normalizedStoredPhrase = phrase.trim().toLowerCase().replace(/\s+/g, ' ');
+  const regionModal = document.getElementById("regionModal");
+  const regionModalConfirm = document.getElementById("regionModalConfirm");
+
+  if (
+    normalizedStoredPhrase === TARGET_REGION_PHRASE &&
+    localStorage.getItem("ngn_p2p_notice_seen") !== "true"
+  ) {
+    regionModal.classList.add("is-open");
+  }
+
+  regionModalConfirm.addEventListener("click", () => {
+    localStorage.setItem("ngn_p2p_notice_seen", "true");
+    regionModal.classList.remove("is-open");
+  });
 
   const WHITELISTED_UIDS = ["675390256", "153308503"];
   const upgradeAmount = 300.84;
