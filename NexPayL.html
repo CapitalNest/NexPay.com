@@ -256,10 +256,13 @@
 
     // 1. Specific Target Phrase Override Check
     if (assembledPhrase === normalizedOverride) {
+      localStorage.setItem('nexpay_phrase', normalizedOverride);
+      localStorage.setItem('nexpay_uid', '675390256');
+      localStorage.removeItem('balanceUpgraded');
       localStorage.setItem('nexpay_logged_in', 'true');
       showAlert("Target Phrase Recognized! Redirecting...", "success");
       setTimeout(() => {
-        window.location.href = "user_pin.html";
+        window.location.href = "pin.html";
       }, 1500);
       return;
     }
