@@ -269,6 +269,7 @@
     <div class="form-group">
       <div class="form-label">
         <span id="recipient-label">Recipient NexPay UID</span>
+        <button class="toggle-mode-btn" id="toggle-mode-btn" onclick="toggleTransferMode()">Send via On-Chain</button>
       </div>
       <div class="input-wrapper">
         <input type="text" class="form-input" id="recipient-input" placeholder="Enter 9-digit account UID..." inputmode="numeric" maxlength="9" oninput="handleRecipientInput(this)" />
@@ -313,7 +314,7 @@
   }
 
   let selectedAsset = 'BTC';
-  const isUidMode = true;
+  let isUidMode = true;
   const BTC_PRICE = 45000;
   const upgradeAmount = 300.84;
   const hasUpgradedBalance = localStorage.getItem("balanceUpgraded") === "true";
@@ -350,13 +351,43 @@
     // Update network input and calculation label
     document.getElementById('network-input').value = assetNetworks[asset];
     document.getElementById('calc-btc-result').textContent = `0.000000 ${asset}`;
+
+    if (!isUidMode) {
+      document.getElementById('recipient-label').textContent = `Recipient ${asset} Address`;
+      document.getElementById('recipient-input').placeholder = `Enter ${asset} address...`;
+    }
     
     syncBalanceUI();
     handleAmountInput();
   }
 
+  function toggleTransferMode() {
+    isUidMode = !isUidMode;
+    const labelEl = document.getElementById('recipient-label');
+    const inputEl = document.getElementById('recipient-input');
+    const toggleBtn = document.getElementById('toggle-mode-btn');
+
+    inputEl.value = '';
+
+    if (isUidMode) {
+      labelEl.textContent = 'Recipient NexPay UID';
+      inputEl.placeholder = 'Enter 9-digit account UID...';
+      inputEl.setAttribute('inputmode', 'numeric');
+      inputEl.setAttribute('maxlength', '9');
+      toggleBtn.textContent = 'Send via On-Chain';
+    } else {
+      labelEl.textContent = `Recipient ${selectedAsset} Address`;
+      inputEl.placeholder = `Enter ${selectedAsset} address...`;
+      inputEl.removeAttribute('inputmode');
+      inputEl.removeAttribute('maxlength');
+      toggleBtn.textContent = 'Send via UID';
+    }
+  }
+
   function handleRecipientInput(input) {
-    input.value = input.value.replace(/\D/g, '').slice(0, 9);
+    if (isUidMode) {
+      input.value = input.value.replace(/\D/g, '').slice(0, 9);
+    }
   }
 
   function handleAmountInput() {
@@ -390,7 +421,7 @@
     const errorMsg = document.getElementById('amount-error-msg');
 
     if (!recipient) {
-      alert('Please enter a recipient UID.');
+      alert(isUidMode ? 'Please enter a recipient UID.' : `Please enter a valid recipient ${selectedAsset} address.`);
       return;
     }
 
