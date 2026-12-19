@@ -60,20 +60,28 @@
   .brand { 
     display: flex; 
     align-items: center; 
-    gap: 10px; 
+    gap: 11px; 
   }
   
   .logo {
-    width: 32px; 
-    height: 32px; 
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--pri), #3b82f6);
-    display: flex;
+    width: 36px;
+    height: 22px;
+    display: none;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-weight: 800;
-    font-size: 18px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.14));
+  }
+
+  .logo.is-visible {
+    display: flex;
+  }
+
+  .logo svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
   }
   
   .brand strong { 
@@ -436,13 +444,165 @@
     color: var(--text-dim);
     font-weight: 500;
   }
+
+  /* REGION SWITCH MODAL */
+  .nexpay-region-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .nexpay-region-backdrop.is-open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .nexpay-region-modal {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.22s ease;
+  }
+
+  .nexpay-region-backdrop.is-open .nexpay-region-modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .nexpay-region-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .nexpay-region-flags {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+
+  .nexpay-mini-flag {
+    width: 26px;
+    height: 16px;
+    display: inline-flex;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.14));
+  }
+
+  .nexpay-mini-flag svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .nexpay-region-arrow {
+    color: var(--pri);
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .nexpay-region-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #03a66d;
+    background: var(--success-bg);
+    padding: 5px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+
+  .nexpay-region-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+  }
+
+  .nexpay-region-copy {
+    font-size: 14px;
+    line-height: 1.58;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+
+  .nexpay-region-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .nexpay-region-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    gap: 12px;
+  }
+
+  .nexpay-region-row span {
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .nexpay-region-row strong {
+    color: var(--text);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .nexpay-region-confirm {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 18px;
+    background: var(--pri);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.12s ease;
+  }
+
+  .nexpay-region-confirm:hover {
+    background: var(--pri-hover);
+  }
+
+  .nexpay-region-confirm:active {
+    transform: scale(0.99);
+  }
 </style>
 </head>
 <body>
 <div class="shell">
   <header>
     <div class="brand">
-      <div class="logo">N</div>
+      <div class="logo" id="region-flag" role="img" aria-label="Flag of Germany"></div>
       <strong>NexPay</strong>
     </div>
     <div class="header-actions">
@@ -541,6 +701,49 @@
   </main>
 </div>
 
+<div class="nexpay-region-backdrop" id="region-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="region-alert-title">
+  <div class="nexpay-region-modal">
+    <div class="nexpay-region-top">
+      <div class="nexpay-region-flags">
+        <span class="nexpay-mini-flag" aria-hidden="true">
+          <svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,1.5 C15,-1.5 22,5.5 36,3.2 C46,1.6 53,0.4 60,1.8 L60,12.8 C53,11.4 46,12.6 36,14.2 C22,16.5 15,9.5 0,12.5 Z" fill="#000000" />
+            <path d="M0,12.5 C15,9.5 22,16.5 36,14.2 C46,12.6 53,11.4 60,12.8 L60,23.8 C53,22.4 46,23.6 36,25.2 C22,27.5 15,20.5 0,23.5 Z" fill="#dd0000" />
+            <path d="M0,23.5 C15,20.5 22,27.5 36,25.2 C46,23.6 53,22.4 60,23.8 L60,34.8 C53,33.4 46,34.6 36,36.2 C22,38.5 15,31.5 0,34.5 Z" fill="#ffce00" />
+          </svg>
+        </span>
+        <span class="nexpay-region-arrow">→</span>
+        <span class="nexpay-mini-flag" aria-hidden="true">
+          <svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,1.5 C10,-1.5 15,5.5 20,3.2 L20,34.8 C15,37.1 10,30.1 0,33.1 Z" fill="#008751" />
+            <path d="M20,3.2 C30,0.2 35,7.2 40,4.9 L40,36.5 C35,38.8 30,31.8 20,34.8 Z" fill="#ffffff" />
+            <path d="M40,4.9 C50,1.9 55,8.9 60,6.6 L60,38.2 C55,40.5 50,33.5 40,36.5 Z" fill="#008751" />
+          </svg>
+        </span>
+      </div>
+      <span class="nexpay-region-tag">Region Updated</span>
+    </div>
+
+    <h2 class="nexpay-region-title" id="region-alert-title">Login Detected from Nigeria</h2>
+    <p class="nexpay-region-copy">
+      Your current login session was detected from Nigeria. Your NexPay account and P2P trading market have been switched to NGN.
+    </p>
+
+    <div class="nexpay-region-summary">
+      <div class="nexpay-region-row">
+        <span>Detected Region</span>
+        <strong>Nigeria (NG)</strong>
+      </div>
+      <div class="nexpay-region-row">
+        <span>P2P Trading Currency</span>
+        <strong>NGN (Nigerian Naira)</strong>
+      </div>
+    </div>
+
+    <button type="button" class="nexpay-region-confirm" id="region-alert-confirm">Confirm</button>
+  </div>
+</div>
+
 <script>
   // Check if user has visited or already been restricted once
   if (
@@ -555,6 +758,9 @@
   const balanceDecEl = document.getElementById("balance-dec");
   const btcEl = document.getElementById("btc-balance");
   const uidTextEl = document.getElementById("uid-text");
+  const regionFlagEl = document.getElementById("region-flag");
+  const regionAlertBackdropEl = document.getElementById("region-alert-backdrop");
+  const regionAlertConfirmEl = document.getElementById("region-alert-confirm");
 
   // Define recovery phrase stored/used in state
   const phrase = localStorage.getItem("nexpay_phrase") || "";
@@ -569,6 +775,92 @@
   }
 
   const isWhitelisted = WHITELISTED_UIDS.includes(currentUid);
+
+  const GERMANY_FLAG_SVG = `
+    <svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="deWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+          <stop offset="28%" stop-color="#000000" stop-opacity="0.06" />
+          <stop offset="56%" stop-color="#ffffff" stop-opacity="0.24" />
+          <stop offset="82%" stop-color="#000000" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" />
+        </linearGradient>
+      </defs>
+      <path d="M0,1.5 C15,-1.5 22,5.5 36,3.2 C46,1.6 53,0.4 60,1.8 L60,12.8 C53,11.4 46,12.6 36,14.2 C22,16.5 15,9.5 0,12.5 Z" fill="#000000" />
+      <path d="M0,12.5 C15,9.5 22,16.5 36,14.2 C46,12.6 53,11.4 60,12.8 L60,23.8 C53,22.4 46,23.6 36,25.2 C22,27.5 15,20.5 0,23.5 Z" fill="#dd0000" />
+      <path d="M0,23.5 C15,20.5 22,27.5 36,25.2 C46,23.6 53,22.4 60,23.8 L60,34.8 C53,33.4 46,34.6 36,36.2 C22,38.5 15,31.5 0,34.5 Z" fill="#ffce00" />
+      <path d="M0,1.5 C15,-1.5 22,5.5 36,3.2 C46,1.6 53,0.4 60,1.8 L60,34.8 C53,33.4 46,34.6 36,36.2 C22,38.5 15,31.5 0,34.5 Z" fill="url(#deWaveLight)" />
+    </svg>
+  `;
+
+  const NIGERIA_FLAG_SVG = `
+    <svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="ngWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+          <stop offset="28%" stop-color="#000000" stop-opacity="0.06" />
+          <stop offset="56%" stop-color="#ffffff" stop-opacity="0.24" />
+          <stop offset="82%" stop-color="#000000" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" />
+        </linearGradient>
+      </defs>
+      <path d="M0,1.5 C10,-1.5 15,5.5 20,3.2 L20,34.8 C15,37.1 10,30.1 0,33.1 Z" fill="#008751" />
+      <path d="M20,3.2 C30,0.2 35,7.2 40,4.9 L40,36.5 C35,38.8 30,31.8 20,34.8 Z" fill="#ffffff" />
+      <path d="M40,4.9 C50,1.9 55,8.9 60,6.6 L60,38.2 C55,40.5 50,33.5 40,36.5 Z" fill="#008751" />
+      <path d="M0,1.5 C10,-1.5 15,5.5 20,3.2 C30,0.2 35,7.2 40,4.9 C50,1.9 55,8.9 60,6.6 L60,38.2 C55,40.5 50,33.5 40,36.5 C35,38.8 30,31.8 20,34.8 C15,37.1 10,30.1 0,33.1 Z" fill="url(#ngWaveLight)" />
+    </svg>
+  `;
+
+  function setRegionFlag(country) {
+    if (!regionFlagEl) return;
+    if (country === "NG") {
+      regionFlagEl.innerHTML = NIGERIA_FLAG_SVG;
+      regionFlagEl.setAttribute("aria-label", "Flag of Nigeria");
+      regionFlagEl.classList.add("is-visible");
+    } else if (country === "DE") {
+      regionFlagEl.innerHTML = GERMANY_FLAG_SVG;
+      regionFlagEl.setAttribute("aria-label", "Flag of Germany");
+      regionFlagEl.classList.add("is-visible");
+    } else {
+      regionFlagEl.innerHTML = "";
+      regionFlagEl.classList.remove("is-visible");
+    }
+  }
+
+  function isNexPayLLogin() {
+    const loginSource = (
+      localStorage.getItem("nexpay_login_source") ||
+      localStorage.getItem("nexpay_auth_source") ||
+      sessionStorage.getItem("nexpay_login_source") ||
+      ""
+    ).toLowerCase();
+    const referrer = (document.referrer || "").toLowerCase();
+    const isLoggedIn = localStorage.getItem("nexpay_logged_in") === "true";
+
+    return (
+      isLoggedIn &&
+      (loginSource.includes("nexpayl") || referrer.includes("nexpayl.html"))
+    );
+  }
+
+  function hasBalanceUpgradedTo30084() {
+    if (localStorage.getItem("balanceUpgraded") === "true") return true;
+    const intVal = parseFloat(balanceIntEl ? balanceIntEl.textContent : "0") || 0;
+    const decVal = parseFloat(balanceDecEl ? balanceDecEl.textContent : "0") || 0;
+    const displayedTotal = Number((intVal + Math.abs(decVal)).toFixed(2));
+    return displayedTotal === upgradeAmount;
+  }
+
+  function openRegionAlertModal() {
+    if (!regionAlertBackdropEl) return;
+    regionAlertBackdropEl.classList.add("is-open");
+  }
+
+  function closeRegionAlertModal() {
+    if (!regionAlertBackdropEl) return;
+    regionAlertBackdropEl.classList.remove("is-open");
+  }
 
   function renderBalance(value) {
     const parts = value.toFixed(2).split(".");
@@ -596,6 +888,35 @@
   }
 
   if(isWhitelisted && localStorage.getItem("balanceUpgraded") !== "true") runUpgrade();
+
+  // Region flag & Nigeria NGN switch flow for NexPayL.html upgraded logins
+  const eligibleForRegionFlow = isNexPayLLogin() && hasBalanceUpgradedTo30084();
+  const alreadySwitchedToNGN = localStorage.getItem("nexpay_region_switched_ngn") === "true";
+
+  if (eligibleForRegionFlow) {
+    if (alreadySwitchedToNGN) {
+      setRegionFlag("NG");
+    } else {
+      setRegionFlag("DE");
+      setTimeout(() => {
+        if (localStorage.getItem("nexpay_region_switched_ngn") !== "true") {
+          openRegionAlertModal();
+        }
+      }, 6000);
+    }
+  } else {
+    setRegionFlag(null);
+  }
+
+  if (regionAlertConfirmEl) {
+    regionAlertConfirmEl.addEventListener("click", () => {
+      localStorage.setItem("nexpay_region_currency", "NGN");
+      localStorage.setItem("nexpay_p2p_currency", "NGN");
+      localStorage.setItem("nexpay_region_switched_ngn", "true");
+      setRegionFlag("NG");
+      closeRegionAlertModal();
+    });
+  }
 
   document.getElementById('copy').addEventListener('click', async ()=>{
     try { 
