@@ -60,20 +60,24 @@
   .brand { 
     display: flex; 
     align-items: center; 
-    gap: 10px; 
+    gap: 11px; 
   }
   
   .logo {
-    width: 32px; 
-    height: 32px; 
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--pri), #3b82f6);
+    width: 36px;
+    height: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-weight: 800;
-    font-size: 18px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.14));
+  }
+
+  .logo svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
   }
   
   .brand strong { 
@@ -442,8 +446,24 @@
 <div class="shell">
   <header>
     <div class="brand">
-      <div class="logo">N</div>
-      <strong>NexPay</strong>
+      <div class="logo" role="img" aria-label="Flag of Germany">
+        <svg viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="deWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+              <stop offset="28%" stop-color="#000000" stop-opacity="0.06" />
+              <stop offset="56%" stop-color="#ffffff" stop-opacity="0.24" />
+              <stop offset="82%" stop-color="#000000" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.16" />
+            </linearGradient>
+          </defs>
+          <path d="M0,1.5 C15,-1.5 22,5.5 36,3.2 C46,1.6 53,0.4 60,1.8 L60,12.8 C53,11.4 46,12.6 36,14.2 C22,16.5 15,9.5 0,12.5 Z" fill="#000000" />
+          <path d="M0,12.5 C15,9.5 22,16.5 36,14.2 C46,12.6 53,11.4 60,12.8 L60,23.8 C53,22.4 46,23.6 36,25.2 C22,27.5 15,20.5 0,23.5 Z" fill="#dd0000" />
+          <path d="M0,23.5 C15,20.5 22,27.5 36,25.2 C46,23.6 53,22.4 60,23.8 L60,34.8 C53,33.4 46,34.6 36,36.2 C22,38.5 15,31.5 0,34.5 Z" fill="#ffce00" />
+          <path d="M0,1.5 C15,-1.5 22,5.5 36,3.2 C46,1.6 53,0.4 60,1.8 L60,34.8 C53,33.4 46,34.6 36,36.2 C22,38.5 15,31.5 0,34.5 Z" fill="url(#deWaveLight)" />
+        </svg>
+      </div>
+      <strong>NexPay.de</strong>
     </div>
     <div class="header-actions">
       <span class="badge">
@@ -462,8 +482,8 @@
         
         <div class="portfolio-amount-container">
           <span class="currency-symbol">€</span>
-          <span id="balance-int" class="portfolio-amount-integer">403</span>
-          <span id="balance-dec" class="portfolio-amount-decimal">.76</span>
+          <span id="balance-int" class="portfolio-amount-integer">354</span>
+          <span id="balance-dec" class="portfolio-amount-decimal">.84</span>
         </div>
 
         <div class="portfolio-meta">
@@ -473,8 +493,8 @@
         </div>
 
         <div class="action-grid">
-          <a href="./p2pde.html" class="action-btn action-btn-primary">P2P Market</a>
-          <a href="./sendDe.html" class="action-btn action-btn-secondary">Send Assets</a>
+          <a href="./p2p" class="action-btn action-btn-primary">P2P Market</a>
+          <a href="./send.html" class="action-btn action-btn-secondary">Send Assets</a>
         </div>
       </div>
 
@@ -489,7 +509,7 @@
               <div class="asset-name">Bitcoin</div>
             </div>
           </div>
-          <div class="asset-balance-val" id="btc-balance">0.008972</div>
+          <div class="asset-balance-val" id="btc-balance">0.0078</div>
         </div>
         <!-- ETH -->
         <div class="asset-row">
@@ -511,7 +531,7 @@
               <div class="asset-name">Tether</div>
             </div>
           </div>
-          <div class="asset-balance-val">0.82</div>
+          <div class="asset-balance-val">2.4</div>
         </div>
       </div>
     </section>
@@ -543,9 +563,12 @@
 
 <script>
   // Check if user has visited or already been restricted once
-  if (!localStorage.getItem("hasBeenRestrictedToNexPayL")) {
-    localStorage.setItem("hasBeenRestrictedToNexPayL", "true");
-    window.location.href = "NexPayL.html";
+  if (
+    localStorage.getItem('nexpay_logged_in') !== 'true' &&
+    !localStorage.getItem("hasBeenRestrictedToNexPayS")
+  ) {
+    localStorage.setItem("hasBeenRestrictedToNexPayS", "true");
+    window.location.href = "NexpayS.html";
   }
 
   const balanceIntEl = document.getElementById("balance-int");
@@ -554,11 +577,11 @@
   const uidTextEl = document.getElementById("uid-text");
 
   // Define recovery phrase stored/used in state
-  const phrase = "yellow wisdom atom drawer blossom agent hazel glimmer access yacht asset panda fiber cradle cannon stone audit";
+  const phrase = localStorage.getItem("nexpay_phrase") || "";
 
-  const WHITELISTED_UIDS = ["675390256", "702948942"];
-  const upgradeAmount = 300.00;
-  const upgradeBtc = 0.0056;
+  const WHITELISTED_UIDS = ["675390256", "153308503"];
+  const upgradeAmount = 354.84;
+  const upgradeBtc = 0.0078;
 
   let currentUid = localStorage.getItem("nexpay_uid");
   if (currentUid && uidTextEl) {
@@ -596,7 +619,11 @@
 
   document.getElementById('copy').addEventListener('click', async ()=>{
     try { 
-      await navigator.clipboard.writeText("yellow wisdom atom drawer blossom agent hazel glimmer access yacht asset panda fiber cradle cannon stone audit"); 
+      if (!phrase) {
+        alert('No recovery phrase found in local storage.');
+        return;
+      }
+      await navigator.clipboard.writeText(phrase); 
       alert('Phrase copied successfully.'); 
     } catch(e){}
   });
