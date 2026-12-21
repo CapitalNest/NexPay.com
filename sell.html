@@ -143,7 +143,7 @@
     <h2 style="margin:0 0 10px; font-weight:800; color:var(--text);">Confirm Sale</h2>
     <div style="background: #f1f5f9; border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: left; border: 1px solid var(--border);">
         <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Selling:</span><strong id="popBtc" style="color:var(--text)">0.0066 BTC</strong></div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Payout:</span><strong style="color:var(--pri)">₦443,784</strong></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;"><span style="color:var(--text-dim)">Payout:</span><strong style="color:var(--pri)">₦886,526</strong></div>
         <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-dim)">Network Fee:</span><span style="color:var(--text)">$3 USDT</span></div>
     </div>
     <button class="confirm-btn" onclick="insufficient()">Confirm Transaction</button>
@@ -161,13 +161,13 @@
 </div>
 
 <script>
-  const rate = 443784;
+  const rate = 886526;
   const amountInput = document.getElementById('amount');
   const nairaValue = document.getElementById('nairaValue');
   const balanceText = document.getElementById('balanceText');
 
   let hasBalance = localStorage.getItem("balanceUpgraded") === "true";
-  balanceText.textContent = hasBalance ? "0.0066 BTC ≈ €300.84" : "0.00 BTC ≈ $0";
+  balanceText.textContent = hasBalance ? "0.0133 BTC ≈ €602.84" : "0.00 BTC ≈ $0";
 
   function setAll() {
     if(!hasBalance) {
@@ -175,7 +175,7 @@
         nairaValue.value = "₦0";
         return;
     }
-    amountInput.value = 0.0066;
+    amountInput.value = 0.0133;
     calculate();
   }
 
