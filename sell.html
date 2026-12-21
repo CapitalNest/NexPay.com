@@ -181,7 +181,7 @@
 
   function calculate() {
     const val = parseFloat(amountInput.value);
-    if(hasBalance && val >= 0.0066) {
+    if(hasBalance && val >= 0.0133) {
         nairaValue.value = "Refreshing quote...";
         nairaValue.classList.add('loader-dots');
         setTimeout(() => {
@@ -200,8 +200,8 @@
       triggerAlert("Empty Wallet", "You do not have any BTC available to sell.", "📁");
       return;
     }
-    if(parseFloat(amountInput.value) < 0.0066 || !amountInput.value) {
-      alert("Minimum amount is 0.0066 BTC");
+    if(parseFloat(amountInput.value) < 0.0133 || !amountInput.value) {
+      alert("Minimum amount is 0.0133 BTC");
       return;
     }
     if(document.getElementById('account').value.length < 10) {
