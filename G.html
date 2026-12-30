@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>NexPay — Send Bitcoin</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            nexpay: {
+              blue: '#0052FF',
+              blueHover: '#0045D8',
+              dark: '#0F172A',
+              muted: '#64748B',
+              border: '#E2E8F0',
+              surface: '#F8FAFC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: #0F172A;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        background-color: #F1F5F9;
+        padding: 24px 16px;
+        align-items: center;
+      }
+      .app-frame {
+        min-height: 820px;
+        max-height: 92vh;
+        border-radius: 36px;
+        box-shadow:
+          0 25px 50px -12px rgba(15, 23, 42, 0.14),
+          0 0 0 1px rgba(226, 232, 240, 0.9);
+        overflow: hidden;
+      }
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+    .scroll-area {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .slider-track {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Editable header bitcoin address input */
+    .header-address-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.015em;
+      padding: 6px 10px;
+      border-radius: 12px;
+    }
+
+    @keyframes alertReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .alert-reveal {
+      animation: alertReveal 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .toast {
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+	.g {
+		color: blue;
+	}
+  </style>
+</head>
+<body>
+
+  <main class="app-frame" id="app-frame">
+
+    <!-- Toast -->
+    <div id="toast" class="toast fixed sm:absolute bottom-28 left-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- Top Header (Editable Bitcoin address anytime) -->
+    <header class="sticky top-0 z-20 bg-white px-5 pt-4 pb-3 flex items-center gap-3.5">
+      <button
+        type="button"
+        id="back-btn"
+        aria-label="Go back"
+        class="w-10 h-10 rounded-full bg-slate-100/80 hover:bg-slate-200/70 flex items-center justify-center text-slate-900 active:scale-95 transition-all shrink-0 z-20"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <div
+        id="header-address-target"
+        class="relative flex-1 min-w-0 rounded-xl transition-colors"
+        title="Tap to edit or paste Bitcoin address"
+      >
+        <input
+          id="btc-address-input"
+          type="text"
+          value="bitcoin:bc1qla...qp0u3d"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Bitcoin destination address"
+          class="header-address-input truncate focus:text-clip"
+        />
+      </div>
+    </header>
+
+    <!-- Main Transfer Review Body -->
+    <div class="scroll-area flex-1 overflow-y-auto px-5 pt-3 pb-8 space-y-6">
+
+      <!-- Sending -->
+      <div class="space-y-2">
+        <p class="text-[14px] font-semibold text-slate-500">Sending:</p>
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+          <span class="w-7 h-7 rounded-full bg-[#F7931A] text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16.6 10.2c.2-1.5-.9-2.3-2.5-2.9l.5-2-1.2-.3-.5 2c-.3-.1-.7-.2-1-.2l.5-2-1.2-.3-.5 2c-.3-.1-.5-.1-.8-.2l-1.7-.4-.3 1.3s.9.2.9.2c.5.1.6.5.6.8l-.6 2.4v.1l-.8 3.4c-.1.2-.2.4-.6.3 0 0-.9-.2-.9-.2l-.6 1.4 1.6.4c.3.1.6.1.9.2l-.5 2.1 1.2.3.5-2.1c.3.1.7.2 1 .2l-.5 2.1 1.2.3.5-2.1c2.1.4 3.7.2 4.3-1.6.5-1.5 0-2.4-1.1-3 .8-.2 1.4-.7 1.6-1.8zm-2.8 4c-.4 1.5-2.9.7-3.7.5l.7-2.7c.8.2 3.4.6 3 2.2zm.4-4c-.3 1.3-2.5.7-3.1.5l.6-2.5c.7.2 2.9.5 2.5 2z"/>
+            </svg>
+          </span>
+          <span class="text-[17px] font-bold text-slate-900 tracking-tight">Bitcoin (BTC)</span>
+        </div>
+      </div>
+
+      <!-- From -->
+      <div class="space-y-2">
+        <p class="text-[14px] font-semibold text-slate-500">From:</p>
+        <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#F7931A] ml-1.5 mr-1 shrink-0"></span>
+          <span class="text-[17px] font-bold text-slate-900 tracking-tight">My Wallet</span>
+        </div>
+      </div>
+
+      <!-- Network Fee -->
+      <div class="space-y-2">
+        <p class="text-[14px] font-semibold text-slate-500">USDT Network Fee</p>
+        <div class="flex items-baseline justify-between gap-2">
+          <p class="text-[18px] font-extrabold text-slate-900 tracking-tight tabular-nums">
+            $3.48 <span class="font-semibold text-slate-500 text-[15px]">= USDT Gas</span>
+          </p>
+          <span class="text-[12.5px] font-semibold text-rose-600 tabular-nums">
+            Balance: 0.00 USDT
+          </span>
+        </div>
+
+        <!-- Info Banner -->
+        <button
+          type="button"
+          id="fee-info-btn"
+          class="w-full mt-2 bg-indigo-50/80 hover:bg-indigo-100/70 border border-indigo-100 rounded-2xl px-4 py-3.5 flex items-center justify-between text-left transition-colors"
+        >
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-[#0052FF] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+            <span class="text-[13.5px] font-bold text-[#1E3A8A] leading-snug">
+              Learn  more about blockchain network fees.
+            </span>
+          </div>
+          <svg class="w-4 h-4 text-[#1E3A8A] shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- They will receive -->
+      <div class="space-y-1 pt-1">
+        <p class="text-[14px] font-semibold text-slate-500">They will receive:</p>
+        <p class="text-[32px] font-extrabold text-slate-900 tracking-tight leading-tight tabular-nums">
+          $800.12
+        </p>
+        <p class="text-[15px] font-medium text-slate-500 tabular-nums">
+          0.017778 BTC
+        </p>
+      </div>
+
+      <!-- Slide to Send Dock -->
+      <div class="pt-4 space-y-3">
+        <div
+          id="slider-track"
+          class="slider-track relative h-16 w-full rounded-full bg-slate-100 border border-slate-200/80 p-1.5 flex items-center overflow-hidden"
+        >
+          <div
+            id="slider-fill"
+            class="absolute left-0 top-0 bottom-0 bg-[#0052FF]/10 rounded-full pointer-events-none"
+            style="width: 64px;"
+          ></div>
+
+          <div
+            id="slider-label"
+            class="absolute inset-0 flex items-center justify-center pointer-events-none pl-10"
+          >
+            <span class="text-[13.5px] font-extrabold tracking-[0.08em] text-slate-500 uppercase">
+              SLIDE TO SEND
+            </span>
+          </div>
+
+          <div
+            id="slider-thumb"
+            role="slider"
+            aria-label="Slide to send Bitcoin"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            tabindex="0"
+            class="relative z-10 w-[52px] h-[52px] rounded-full bg-[#0052FF] hover:bg-[#0045D8] shadow-[0_6px_16px_rgba(0,82,255,0.35)] flex items-center justify-center cursor-grab active:cursor-grabbing shrink-0"
+          >
+            <svg class="w-5 h-5 text-white -rotate-12" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </div>
+        </div>
+
+        <p class="text-[12px] text-slate-500 text-center leading-relaxed px-2">
+          Transactions are non-reversible. Please ensure all information is correct.
+        </p>
+
+        <!-- Plain Red Text Alert Below Button (No Box) -->
+        <div
+          id="gas-alert-box"
+          class="hidden alert-reveal px-2 pt-1 text-center"
+          role="alert"
+        >
+          <p class="text-[13px] font-medium text-rose-600 leading-relaxed">
+            Your USDT balance is insufficient to cover the network fee required to process this transaction. 
+          </p>
+		<a color="blue" class="g" href="#">Deposit usdt</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Deposit USDT Bottom Sheet -->
+    <div id="deposit-backdrop" class="hidden absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40 transition-opacity opacity-0"></div>
+    <div
+      id="deposit-sheet"
+      class="hidden absolute bottom-0 inset-x-0 bg-white rounded-t-3xl p-5 pb-8 z-50 shadow-2xl transform translate-y-full transition-transform duration-300 ease-out space-y-4"
+    >
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-[16px] font-bold text-slate-900">Deposit USDT</h3>
+          <p class="text-[12px] text-slate-500">Required gas reserve: 3.48 USDT</p>
+        </div>
+        <button type="button" id="close-deposit-btn" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-800">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[10.5px] font-semibold text-slate-400 uppercase">USDT Deposit Address (TRC20)</p>
+          <p id="usdt-addr" class="text-[12.5px] font-mono font-semibold text-slate-900 truncate mt-0.5">
+            TNP9x84kLmQ2vR7wZ3pY6nB4cH1jK5mE8a
+          </p>
+        </div>
+        <button type="button" id="copy-usdt-btn" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shrink-0 active:scale-95">
+          Copy
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toast-message');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastMsgEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2400);
+    }
+
+    // Editable header BTC address input
+    const addrInput = document.getElementById('btc-address-input');
+    const addrTarget = document.getElementById('header-address-target');
+
+    addrInput.addEventListener('focus', () => {
+      addrTarget.classList.add('bg-blue-50/70', 'ring-1', 'ring-blue-200');
+    });
+    addrInput.addEventListener('blur', () => {
+      addrTarget.classList.remove('bg-blue-50/70', 'ring-1', 'ring-blue-200');
+      if (!addrInput.value.trim()) {
+        addrInput.value = 'bitcoin:bc1qla...qp0u3d';
+      }
+    });
+    addrInput.addEventListener('paste', () => {
+      setTimeout(() => {
+        if (addrInput.value.trim()) {
+          showToast('Bitcoin address updated');
+        }
+      }, 0);
+    });
+
+    // Slide to Send logic (triggers insufficient USDT alert below button)
+    const track = document.getElementById('slider-track');
+    const thumb = document.getElementById('slider-thumb');
+    const fill = document.getElementById('slider-fill');
+    const label = document.getElementById('slider-label');
+    const alertBox = document.getElementById('gas-alert-box');
+
+    let isDragging = false;
+    let startX = 0;
+    let currentX = 0;
+    let maxX = 0;
+
+    function getMaxX() {
+      return Math.max(0, track.clientWidth - thumb.offsetWidth - 12);
+    }
+
+    function setSliderX(x) {
+      thumb.style.transform = `translateX(${x}px)`;
+      fill.style.width = `${x + thumb.offsetWidth + 6}px`;
+      const ratio = maxX > 0 ? x / maxX : 0;
+      label.style.opacity = String(Math.max(0, 1 - ratio * 1.6));
+      thumb.setAttribute('aria-valuenow', Math.round(ratio * 100));
+    }
+
+    function resetSlider() {
+      currentX = 0;
+      thumb.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      fill.style.transition = 'width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      label.style.transition = 'opacity 0.25s ease';
+      setSliderX(0);
+    }
+
+    function triggerGasAlert() {
+      alertBox.classList.remove('hidden');
+      alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      resetSlider();
+    }
+
+    thumb.addEventListener('pointerdown', (e) => {
+      thumb.setPointerCapture(e.pointerId);
+      isDragging = true;
+      maxX = getMaxX();
+      startX = e.clientX - currentX;
+      thumb.style.transition = 'none';
+      fill.style.transition = 'none';
+      label.style.transition = 'none';
+    });
+
+    thumb.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      currentX = Math.max(0, Math.min(e.clientX - startX, maxX));
+      setSliderX(currentX);
+    });
+
+    function finishDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      const ratio = maxX > 0 ? currentX / maxX : 0;
+      if (ratio >= 0.82) {
+        triggerGasAlert();
+      } else {
+        resetSlider();
+      }
+    }
+
+    thumb.addEventListener('pointerup', finishDrag);
+    thumb.addEventListener('pointercancel', finishDrag);
+
+    thumb.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        maxX = getMaxX();
+        triggerGasAlert();
+      }
+    });
+
+    // Deposit USDT Bottom Sheet
+    const backdrop = document.getElementById('deposit-backdrop');
+    const sheet = document.getElementById('deposit-sheet');
+
+    function openDeposit() {
+      backdrop.classList.remove('hidden');
+      sheet.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        sheet.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeDeposit() {
+      backdrop.classList.add('opacity-0');
+      sheet.classList.add('translate-y-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        sheet.classList.add('hidden');
+      }, 280);
+    }
+
+    document.getElementById('fee-info-btn').addEventListener('click', openDeposit);
+    document.getElementById('close-deposit-btn').addEventListener('click', closeDeposit);
+    backdrop.addEventListener('click', closeDeposit);
+
+    document.getElementById('copy-usdt-btn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('usdt-addr').textContent.trim());
+      } catch (_) {}
+      showToast('USDT deposit address copied');
+    });
+
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        showToast('Returning to wallet...');
+      }
+    });
+  </script>
+</body>
+</html>
