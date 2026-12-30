@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NexPay — Review Purchase</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            nexpay: {
+              blue: '#0052FF',
+              blueHover: '#0045D8',
+              dark: '#0F172A',
+              muted: '#64748B',
+              border: '#E2E8F0',
+              surface: '#F8FAFC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base setup */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Mobile app container frame */
+    .app-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 24px 16px;
+        align-items: center;
+      }
+      .app-frame {
+        min-height: 820px;
+        max-height: 92vh;
+        border-radius: 36px;
+        box-shadow:
+          0 25px 50px -12px rgba(15, 23, 42, 0.14),
+          0 0 0 1px rgba(226, 232, 240, 0.9);
+        overflow: hidden;
+      }
+    }
+
+    /* Tabular numbers for financial precision */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle pulse for Live Rate dot */
+    @keyframes livePulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.45);
+        opacity: 0.45;
+      }
+    }
+    .live-dot-ring {
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    /* Checkmark SVG stroke animation */
+    @keyframes drawCircle {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
+    .success-circle {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: drawCircle 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .success-check {
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: drawCheck 0.4s cubic-bezier(0.65, 0, 0.45, 1) 0.4s forwards;
+    }
+
+    /* Soft pop-in animation */
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .pop-in {
+      animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast slide up */
+    .toast {
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    /* Confetti canvas inside app frame */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Print styling for receipt */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .app-frame {
+        box-shadow: none;
+        max-width: 100%;
+        border-radius: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile App Frame -->
+  <main class="app-frame" id="app-frame">
+
+    <!-- Confetti Celebration Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast fixed sm:absolute bottom-24 left-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TOP NAVIGATION BAR                         -->
+    <!-- ========================================== -->
+    <header class="no-print sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 py-3.5 flex items-center justify-between">
+      <!-- Back Button -->
+      <button
+        type="button"
+        id="back-btn"
+        aria-label="Go back"
+        class="w-9 h-9 rounded-full flex items-center justify-center text-slate-700 hover:bg-slate-100 active:scale-95 transition-all"
+      >
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </button>
+
+      <!-- Centered Title + NexPay Badge -->
+      <div class="flex flex-col items-center">
+        <h1 class="text-[15px] font-bold text-slate-900 tracking-tight leading-tight">
+          Review Purchase
+        </h1>
+        <div class="flex items-center gap-1 mt-0.5">
+          <span class="w-3.5 h-3.5 rounded-[4px] bg-[#0052FF] text-white text-[9px] font-extrabold flex items-center justify-center leading-none">
+            N
+          </span>
+          <span class="text-[10.5px] font-semibold text-slate-400 tracking-wide">
+            NexPay Checkout
+          </span>
+        </div>
+      </div>
+
+      <!-- Right-side Live Rate Pill + Countdown -->
+      <div
+        id="live-rate-pill"
+        class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200/80 text-emerald-700 px-2.5 py-1 rounded-full"
+        title="Guaranteed quote refresh timer"
+      >
+        <span class="relative flex h-2 w-2">
+          <span class="live-dot-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="text-[10px] font-semibold tracking-tight whitespace-nowrap tabular-nums" id="countdown-text">
+          0:30s
+        </span>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- ORDER CONFIRMED SUCCESS STATE              -->
+    <!-- ========================================== -->
+    <div id="success-view" class="flex flex-1 flex-col items-center justify-between px-6 pt-10 pb-8 bg-white z-30">
+      <div class="w-full flex flex-col items-center text-center pop-in">
+        <!-- Animated Checkmark Badge -->
+        <div class="relative mb-5">
+          <div class="absolute inset-0 bg-emerald-400/20 rounded-full blur-xl scale-125"></div>
+          <svg class="relative w-20 h-20" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="35" fill="#ECFDF5" stroke="#10B981" stroke-width="4" class="success-circle"/>
+            <path d="M25 41L35 51L55 30" stroke="#059669" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="success-check"/>
+          </svg>
+        </div>
+
+        <h2 class="text-[24px] font-extrabold text-slate-900 tracking-tight">
+          Order Confirmed!
+        </h2>
+        <p class="text-[14px] text-slate-500 mt-1.5 max-w-[280px] leading-relaxed">
+          <span class="font-bold text-slate-900 tabular-nums">0.017778 BTC</span> has been added to your NexPay wallet.
+        </p>
+
+        <!-- Receipt Summary Card -->
+        <div class="w-full mt-7 bg-slate-50 border border-slate-200/90 rounded-2xl p-5 text-left space-y-3 text-[13px]">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Amount Credited</span>
+            <span class="font-bold text-slate-900 tabular-nums">0.017778 BTC</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Charged to</span>
+            <span class="font-semibold text-slate-900" id="receipt-card-text">Mastercard •••• 4821</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Total Paid</span>
+            <span class="font-bold text-slate-900 tabular-nums">$800.12 USD</span>
+          </div>
+          <div class="border-t border-dashed border-slate-200 pt-3 flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Reference ID</span>
+            <span class="font-mono font-semibold text-slate-800 text-[12px]" id="receipt-ref-id">NP-8849201</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Timestamp</span>
+            <span class="font-medium text-slate-700 text-[12px] tabular-nums" id="receipt-timestamp"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success Action Buttons -->
+      <div class="no-print w-full space-y-2.5 mt-6">
+        <a
+          href="index.html"
+          class="w-full py-3.5 rounded-2xl bg-[#0052FF] hover:bg-[#0045D8] text-white text-[14.5px] font-bold flex items-center justify-center shadow-[0_6px_18px_rgba(0,82,255,0.28)] active:scale-[0.98] transition-all"
+        >
+          View Portfolio
+        </a>
+        <button
+          type="button"
+          id="download-receipt-btn"
+          class="w-full py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-[14px] font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-all"
+        >
+          <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download Receipt
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // UTILITY: TOAST NOTIFICATION
+    // ==========================================
+    const toastEl = document.getElementById('toast');
+    const toastMsgEl = document.getElementById('toast-message');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toastMsgEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2600);
+    }
+
+    // Back button behavior
+    document.getElementById('back-btn').addEventListener('click', () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        showToast('Returning to NexPay Wallet...');
+      }
+    });
+
+    // ==========================================
+    // 1. LIVE 30-SECOND QUOTE COUNTDOWN TIMER
+    // ==========================================
+    let secondsLeft = 30;
+    const countdownText = document.getElementById('countdown-text');
+
+    setInterval(() => {
+      secondsLeft--;
+      if (secondsLeft <= 0) {
+        secondsLeft = 30;
+        showToast('Live quote refreshed');
+      }
+      const padded = secondsLeft < 10 ? '0' + secondsLeft : secondsLeft;
+      countdownText.textContent = `0:${padded}s`;
+    }, 1000);
+
+    // ==========================================
+    // 2. ORDER CONFIRMED STATE INITIALIZATION
+    // ==========================================
+    function formatTimestamp(date) {
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+      });
+    }
+
+    // Populate timestamp & reference on load
+    const refNum = Math.floor(1000000 + Math.random() * 8999999);
+    document.getElementById('receipt-ref-id').textContent = `NP-${refNum}`;
+    document.getElementById('receipt-timestamp').textContent = formatTimestamp(new Date());
+
+    // Download Receipt button
+    document.getElementById('download-receipt-btn').addEventListener('click', () => {
+      showToast('Preparing receipt...');
+      setTimeout(() => {
+        window.print();
+      }, 300);
+    });
+
+    // ==========================================
+    // 3. SUBTLE CONFETTI CELEBRATION
+    // ==========================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      const frame = document.getElementById('app-frame');
+      canvas.width = frame.clientWidth;
+      canvas.height = frame.clientHeight;
+
+      const colors = ['#0052FF', '#10B981', '#F7931A', '#60A5FA', '#34D399'];
+      const particles = Array.from({ length: 48 }, () => ({
+        x: canvas.width / 2,
+        y: 120,
+        vx: (Math.random() - 0.5) * 9,
+        vy: Math.random() * -7 - 2,
+        size: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        opacity: 1,
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22; // gravity
+          p.rotation += p.vRot;
+          if (frames > 45) p.opacity -= 0.025;
+          if (p.opacity > 0 && p.y < canvas.height) {
+            active = true;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.opacity);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        });
+        frames++;
+        if (active && frames < 120) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(draw);
+    }
+
+    launchConfetti();
+  </script>
+</body>
+</html>
